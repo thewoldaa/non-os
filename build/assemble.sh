@@ -37,7 +37,7 @@ cat > $W/grub.cfg <<'CFG'
 set timeout=3
 set default=0
 menuentry "non-OS" {
-    linux /boot/vmlinuz console=ttyS0,115200 console=tty0 quiet
+    linux /boot/vmlinuz console=ttyS0,115200 console=tty0
     initrd /boot/initramfs
 }
 menuentry "non-OS - salin ke RAM" {

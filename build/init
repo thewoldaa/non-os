@@ -2,7 +2,7 @@
 # initramfs non-OS: cari NONOS_SYS, pasang non.sqfs + lapisan tulis di RAM.
 /bin/busybox --install -s /bin
 export PATH=/bin
-fail() { echo "non-OS: $1"; exec sh; }
+fail() { echo "non-OS: $1"; echo "non-OS: $1" > /dev/ttyS0 2>/dev/null || true; exec sh; }
 mount -t devtmpfs dev /dev
 mount -t proc proc /proc
 mount -t sysfs sys /sys
