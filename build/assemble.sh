@@ -23,7 +23,8 @@ for d in drivers/usb drivers/scsi drivers/ata drivers/nvme drivers/block drivers
     cp -a "$MODS/kernel/$d/." "$IR/lib/modules/$KVER/kernel/$d/"
 done
 cp "$MODS"/modules.order "$MODS"/modules.builtin* $IR/lib/modules/$KVER/
-# busybox modprobe tidak membaca .zst
+# busybox modprobe tidak membaca modul terkompresi (kernel Alpine: CONFIG_MODULE_DECOMPRESS tidak aktif)
+find $IR/lib/modules -name '*.ko.gz' -exec gzip -dq {} +
 find $IR/lib/modules -name '*.zst' -exec zstd -dq --rm {} +
 depmod -b $IR "$KVER"
 (cd $IR && find . | cpio -o -H newc --quiet | gzip -9) > $W/initramfs
