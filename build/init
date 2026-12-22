@@ -6,7 +6,7 @@ fail() { echo "non-OS: $1"; echo "non-OS: $1" > /dev/ttyS0 2>/dev/null || true; 
 mount -t devtmpfs dev /dev
 mount -t proc proc /proc
 mount -t sysfs sys /sys
-for m in loop squashfs overlay vfat nls_cp437 nls_iso8859-1 nls_utf8 xhci-pci ehci-pci ohci-pci \
+for m in loop squashfs overlay vfat nls_ascii nls_cp437 nls_iso8859-1 nls_utf8 xhci-pci ehci-pci ohci-pci \
          usb-storage uas sd_mod ahci nvme sdhci-pci mmc_block virtio_pci virtio_blk usbhid hid-generic; do
     modprobe -q "$m" 2>/dev/null
 done

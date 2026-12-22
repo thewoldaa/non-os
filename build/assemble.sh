@@ -12,10 +12,11 @@ trap 'rm -rf "$W"' EXIT
 mksquashfs "$ROOTFS" "$W/non.sqfs" -comp zstd -noappend -quiet -no-progress
 
 IR=$W/ir
-mkdir -p $IR/bin $IR/dev $IR/proc $IR/sys $IR/media $IR/ro $IR/rw $IR/ram $IR/newroot $IR/lib/modules/$KVER
+mkdir -p $IR/bin $IR/sbin $IR/dev $IR/proc $IR/sys $IR/media $IR/ro $IR/rw $IR/ram $IR/newroot $IR/lib/modules/$KVER
 cp "$BB" $IR/bin/busybox
 cp "$HERE/init" $IR/init
 chmod 755 $IR/init $IR/bin/busybox
+ln -s ../bin/modprobe $IR/sbin/modprobe
 for d in drivers/usb drivers/scsi drivers/ata drivers/nvme drivers/block drivers/hid drivers/virtio \
          drivers/mmc drivers/input fs/fat fs/squashfs fs/overlayfs fs/nls lib crypto; do
     [ -d "$MODS/kernel/$d" ] || continue
