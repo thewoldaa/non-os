@@ -1,0 +1,76 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (created if it does not exist)"
+        required: true
+        default: "v0.1.0"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull latest successful build artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=${{ github.repository }}
+          run_id=$(gh run list -R "$repo" --workflow build --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          echo "build run: $run_id"
+          artifact_id=$(gh api "repos/$repo/actions/runs/$run_id/artifacts" --jq '.artifacts[] | select(.name=="nonos-image") | .id')
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o nonos-image.zip "https://api.github.com/repos/$repo/actions/artifacts/$artifact_id/zip"
+          python3 -m zipfile -e nonos-image.zip .
+          ls -lh nonos.img.xz nonos.img.xz.sha256
+          test "$(sha256sum nonos.img.xz | cut -d' ' -f1)" = "$(cut -d' ' -f1 < nonos.img.xz.sha256)"
+          echo "checksum OK"
+          echo "RUN_ID=$run_id" >> "$GITHUB_ENV"
+          echo "HEAD_SHA=$(gh run view "$run_id" -R "$repo" --json headSha --jq .headSha)" >> "$GITHUB_ENV"
+      - name: Publish release with the bootable image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=${{ github.repository }}
+          tag=${{ inputs.tag }}
+          cat > release-notes.md <<'EOF'
+          ## non-OS
+
+          A portable, bootable Linux system that runs entirely from a USB
+          flash drive (Alpine Linux 3.25 + Rust tools).
+
+          ### Download and flash
+
+          1. Download `nonos.img.xz` and verify it against
+             `nonos.img.xz.sha256`.
+          2. Decompress it to get `nonos.img`.
+          3. Write it to a USB flash drive (minimum 4 GB) with balenaEtcher
+             or Rufus in **DD Image** mode.
+
+          > Writing the image **erases everything** on the flash drive.
+
+          ### Boot
+
+          Disable Secure Boot, pick the USB drive in the boot menu, then:
+          `non-net` (Wi-Fi/LAN), `non-ai` (Claude Code, OpenCode, Bun),
+          `non-hw` (hardware report and drivers).
+
+          ### Status
+
+          - UEFI boot chain and QEMU boot test in CI: passing
+          - Wi-Fi, Claude Code, and real hardware: not yet tested
+          - Persistent storage (`non-vault`): not yet implemented
+
+          Built from the successful **build** workflow run linked on this
+          release. Apache-2.0; graphics and fonts from vibeOS (MIT / OFL).
+          EOF
+          if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" -R "$repo" nonos.img.xz nonos.img.xz.sha256 --clobber
+          else
+            gh release create "$tag" -R "$repo" --target "$HEAD_SHA" \
+              --title "non-OS ${tag#v}" --notes-file release-notes.md \
+              nonos.img.xz nonos.img.xz.sha256
+          fi
