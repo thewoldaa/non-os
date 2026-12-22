@@ -10,7 +10,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
       - run: sudo sh tests/qemu-boot.sh out/nonos.img
       - run: sudo chown -R "$USER" out
-      - run: xz -T0 -6 -k out/nonos.img && sha256sum out/nonos.img.xz > out/nonos.img.xz.sha256
+      - run: sudo xz -T0 -6 -k out/nonos.img && sha256sum out/nonos.img.xz > out/nonos.img.xz.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: nonos-image
