@@ -1,0 +1,6 @@
+# Isi dmi_vendor dan dmi_product dari baris "Komputer" hasil `non-hw` di unit asli.
+# Boot manual: tambahkan non.profile=advan-workplus di baris kernel GRUB.
+id = "advan-workplus"
+nama = "Advan WorkPlus (RZ608/RZ616)"
+modul = ["mt7921e"]
+teruji = false

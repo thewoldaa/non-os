@@ -1,0 +1,7 @@
+[package]
+name = "non-boot"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+vibe-gfx = { path = "../../libs/gfx" }

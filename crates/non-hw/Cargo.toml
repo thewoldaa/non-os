@@ -1,0 +1,6 @@
+[package]
+name = "non-hw"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

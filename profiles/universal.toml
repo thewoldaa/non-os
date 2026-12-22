@@ -1,0 +1,4 @@
+# Profil bawaan: udev memuat driver sesuai ID chip.
+id = "universal"
+nama = "Universal"
+modul = []

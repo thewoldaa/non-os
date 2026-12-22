@@ -1,0 +1,16 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test -p non-hw -p vibe-gfx
+      - run: sh build.sh
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
+      - run: sudo sh tests/qemu-boot.sh out/nonos.img
+      - run: xz -T0 -6 -k out/nonos.img && sha256sum out/nonos.img.xz > out/nonos.img.xz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nonos-image
+          path: out/nonos.img.xz*

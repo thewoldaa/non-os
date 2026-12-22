@@ -1,0 +1,32 @@
+#!/bin/busybox sh
+# initramfs non-OS: cari NONOS_SYS, pasang non.sqfs + lapisan tulis di RAM.
+/bin/busybox --install -s /bin
+export PATH=/bin
+fail() { echo "non-OS: $1"; exec sh; }
+mount -t devtmpfs dev /dev
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+for m in loop squashfs overlay vfat nls_cp437 nls_iso8859-1 nls_utf8 xhci-pci ehci-pci ohci-pci \
+         usb-storage uas sd_mod ahci nvme sdhci-pci mmc_block virtio_pci virtio_blk usbhid hid-generic; do
+    modprobe -q "$m" 2>/dev/null
+done
+dev=""
+i=0
+while [ $i -lt 30 ]; do
+    dev=$(findfs LABEL=NONOS_SYS 2>/dev/null) && break
+    sleep 1; i=$((i+1))
+done
+[ -n "$dev" ] || fail "partisi NONOS_SYS tidak ditemukan"
+mount -t vfat -o ro "$dev" /media || fail "gagal mount $dev"
+img=/media/non/non.sqfs
+mem=$(awk '/MemTotal/{print $2}' /proc/meminfo)
+if grep -qw 'non.toram=1' /proc/cmdline || [ "$mem" -ge 7500000 ]; then
+    mount -t tmpfs -o size=90% tmpfs /ram && cp $img /ram/non.sqfs && img=/ram/non.sqfs
+fi
+mount -t squashfs -o loop,ro $img /ro || fail "gagal mount non.sqfs"
+mount -t tmpfs -o size=75%,mode=755 tmpfs /rw
+mkdir -p /rw/upper /rw/work
+mount -t overlay overlay -o lowerdir=/ro,upperdir=/rw/upper,workdir=/rw/work /newroot || fail "gagal overlay"
+[ "$img" = /ram/non.sqfs ] && umount /media
+for d in dev proc sys; do mkdir -p /newroot/$d; mount --move /$d /newroot/$d; done
+exec switch_root /newroot /sbin/init

@@ -1,0 +1,8 @@
+#!/bin/sh
+/usr/local/bin/non-boot "Memeriksa hardware..." || true
+/usr/local/bin/non-hw load
+/usr/local/bin/non-hw report > /var/log/non-hw.log 2>&1
+/usr/local/bin/non-boot "Siap" || true
+sleep 2
+[ -w /dev/ttyS0 ] && echo NONOS-READY > /dev/ttyS0
+exit 0

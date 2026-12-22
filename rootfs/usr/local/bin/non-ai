@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pasang Bun, Claude Code, dan OpenCode (masuk RAM: hilang setelah reboot).
+set -u
+curl -fsS -o /dev/null --max-time 15 https://registry.npmjs.org/ || {
+    echo "Belum ada internet. Jalankan: non-net"; exit 1; }
+npm config set prefix "$HOME/.npm-global"
+for p in bun @anthropic-ai/claude-code opencode-ai; do
+    echo "== $p"
+    npm install -g --allow-scripts="$p" "$p" || echo "GAGAL: $p"
+done
+npm cache clean --force >/dev/null 2>&1
+export PATH="$HOME/.npm-global/bin:$PATH"
+for c in bun claude opencode; do
+    if v=$("$c" --version 2>&1); then echo "OK    $c $v"; else echo "GAGAL $c: $v"; fi
+done
